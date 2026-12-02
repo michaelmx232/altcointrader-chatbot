@@ -396,8 +396,6 @@ document.addEventListener('keydown', event => {
 });
 
 
-    newChat.addEventListener('click', startNewChat);
-
     // Chat form submission.
     form.addEventListener('submit', event => {
         event.preventDefault();
