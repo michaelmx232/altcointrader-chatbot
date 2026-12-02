@@ -182,54 +182,52 @@ if (empty($_SESSION['session_initialized'])) {
 
         </footer>
 
-    </section>
-
-    <!-- Custom New Chat Confirmation Dialog -->
+        <!-- Custom New Chat Confirmation Dialog -->
+<div
+    class="act-confirm-overlay"
+    id="act-confirm-overlay"
+    aria-hidden="true"
+>
     <div
-        class="act-confirm-overlay"
-        id="act-confirm-overlay"
-        aria-hidden="true"
+        class="act-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="act-confirm-title"
+        aria-describedby="act-confirm-description"
     >
-        <div
-            class="act-confirm-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="act-confirm-title"
-            aria-describedby="act-confirm-description"
-        >
-            <div class="act-confirm-icon">✦</div>
+        <div class="act-confirm-icon">✦</div>
 
-            <h2 id="act-confirm-title">Start a new chat?</h2>
+        <h2 id="act-confirm-title">Start a new chat?</h2>
 
-            <p id="act-confirm-description">
-                Your current conversation will be cleared.
-                Are you sure you want to start fresh?
-            </p>
+        <p id="act-confirm-description">
+            Your current conversation will be cleared.
+            Are you sure you want to start fresh?
+        </p>
 
-            <div class="act-confirm-actions">
+        <div class="act-confirm-actions">
 
-                <button
-                    type="button"
-                    id="act-confirm-cancel"
-                    class="act-confirm-cancel"
-                >
-                    Keep chatting
-                </button>
+            <button
+                type="button"
+                id="act-confirm-cancel"
+                class="act-confirm-cancel"
+            >
+                Keep chatting
+            </button>
 
-                <button
-                    type="button"
-                    id="act-confirm-yes"
-                    class="act-confirm-yes"
-                >
-                    Start new chat
-                    <span>↗</span>
-                </button>
+            <button
+                type="button"
+                id="act-confirm-yes"
+                class="act-confirm-yes"
+            >
+                Start new chat
+                <span>↗</span>
+            </button>
 
-            </div>
         </div>
     </div>
-
 </div>
+
+    </section>
 
 <script src="assets/chatbot.js" defer></script>
 
