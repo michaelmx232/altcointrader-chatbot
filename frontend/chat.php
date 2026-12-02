@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/config.php';
@@ -26,7 +27,35 @@ if ($raw === false || strlen($raw) > 4096) {
 
 $input = json_decode($raw, true);
 
-if (!is_array($input) || !isset($input['message']) || !is_string($input['message'])) {
+if (!is_array($input)) {
+    jsonResponse(['error' => 'Invalid request'], 400);
+}
+
+// Handle a new conversation request
+$action = $input['action'] ?? 'message';
+
+if (!is_string($action)) {
+    jsonResponse(['error' => 'Invalid action'], 400);
+}
+
+if ($action === 'new_chat') {
+    unset($_SESSION['chat_history']);
+
+    jsonResponse([
+        'ok' => true,
+        'message' => 'New conversation started'
+    ]);
+}
+
+if ($action !== 'message') {
+    jsonResponse(['error' => 'Invalid action'], 400);
+}
+
+// Validate normal chat message
+if (
+    !isset($input['message']) ||
+    !is_string($input['message'])
+) {
     jsonResponse(['error' => 'Invalid message'], 400);
 }
 
@@ -60,7 +89,10 @@ if (
     $sharedSecret === ''
 ) {
     error_log('Chatbot backend configuration missing');
-    jsonResponse(['error' => 'Support is temporarily unavailable'], 503);
+
+    jsonResponse([
+        'error' => 'Support is temporarily unavailable'
+    ], 503);
 }
 
 // Connect to Go backend
@@ -68,7 +100,10 @@ $ch = curl_init($goURL . '/chat');
 
 if ($ch === false) {
     error_log('Unable to initialise chatbot cURL connection');
-    jsonResponse(['error' => 'Support is temporarily unavailable'], 503);
+
+    jsonResponse([
+        'error' => 'Support is temporarily unavailable'
+    ], 503);
 }
 
 curl_setopt_array($ch, [
@@ -115,7 +150,10 @@ if (
     !is_string($result['reply'])
 ) {
     error_log('Invalid chatbot backend response');
-    jsonResponse(['error' => 'Invalid support response'], 502);
+
+    jsonResponse([
+        'error' => 'Invalid support response'
+    ], 502);
 }
 
 $reply = $result['reply'];
@@ -135,4 +173,6 @@ $history[] = [
 $_SESSION['chat_history'] = array_slice($history, -8);
 
 // Return response
-jsonResponse(['reply' => $reply]);
+jsonResponse([
+    'reply' => $reply
+]);

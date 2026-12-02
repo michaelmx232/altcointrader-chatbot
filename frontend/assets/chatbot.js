@@ -4,17 +4,23 @@
 
     const launcher = document.getElementById('act-launcher');
     const close = document.getElementById('act-close');
+    const newChat = document.getElementById('act-new-chat');
+    const confirmOverlay = document.getElementById('act-confirm-overlay');
+    const confirmCancel = document.getElementById('act-confirm-cancel');
+    const confirmYes = document.getElementById('act-confirm-yes');
+
     const windowEl = document.getElementById('act-window');
+    const main = document.getElementById('act-main');
     const form = document.getElementById('act-form');
     const input = document.getElementById('act-input');
     const messages = document.getElementById('act-messages');
     const welcome = document.getElementById('act-welcome');
     const send = document.getElementById('act-send');
 
-    // Check that the chatbot elements exist.
     if (
-        !launcher || !close || !windowEl ||
-        !form || !input || !messages || !welcome || !send
+        !confirmOverlay || !confirmCancel || !confirmYes ||!launcher || !close || !newChat || !windowEl ||
+        !main || !form || !input || !messages ||
+        !welcome || !send
     ) {
         console.error('[ACT Chatbot] Required elements are missing.');
         return;
@@ -33,13 +39,21 @@
 
     let busy = false;
 
-    // Only allow links to trusted AltCoinTrader and Gmail destinations.
     const allowedHosts = [
         'mail.google.com',
         'www.altcointrader.co.za',
         'altcointrader.co.za',
         'altcointrader.zendesk.com'
     ];
+
+    function scrollToLatest(behavior = 'smooth') {
+        requestAnimationFrame(() => {
+            main.scrollTo({
+                top: main.scrollHeight,
+                behavior
+            });
+        });
+    }
 
     function isTrustedURL(value) {
         try {
@@ -70,75 +84,66 @@
         return link;
     }
 
-    // Safely render Markdown links and approved plain HTTPS URLs.
-    
-function renderMessage(bubble, text) {
-    const content = String(text || '');
+    // Safely render supported Markdown formatting.
+    function renderMessage(bubble, text) {
+        const content = String(text || '');
 
-    // Supports:
-    // **Bold text**
-    // [Clickable links](https://...)
-    // Plain approved HTTPS URLs
-    const pattern =
-        /\*\*(.+?)\*\*|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s<]+)/g;
+        const pattern =
+            /\*\*(.+?)\*\*|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s<]+)/g;
 
-    let lastIndex = 0;
-    let match;
+        let lastIndex = 0;
+        let match;
 
-    while ((match = pattern.exec(content)) !== null) {
-        if (match.index > lastIndex) {
+        while ((match = pattern.exec(content)) !== null) {
+            if (match.index > lastIndex) {
+                bubble.appendChild(
+                    document.createTextNode(
+                        content.slice(lastIndex, match.index)
+                    )
+                );
+            }
+
+            if (match[1] !== undefined) {
+                const strong = document.createElement('strong');
+                strong.textContent = match[1];
+                bubble.appendChild(strong);
+
+            } else if (match[2] !== undefined) {
+                bubble.appendChild(
+                    createSafeLink(match[2], match[3])
+                );
+
+            } else {
+                let url = match[4];
+                let trailing = '';
+
+                while (/[.,!?;:]$/.test(url)) {
+                    trailing = url.slice(-1) + trailing;
+                    url = url.slice(0, -1);
+                }
+
+                bubble.appendChild(
+                    createSafeLink(url, url)
+                );
+
+                if (trailing) {
+                    bubble.appendChild(
+                        document.createTextNode(trailing)
+                    );
+                }
+            }
+
+            lastIndex = pattern.lastIndex;
+        }
+
+        if (lastIndex < content.length) {
             bubble.appendChild(
                 document.createTextNode(
-                    content.slice(lastIndex, match.index)
+                    content.slice(lastIndex)
                 )
             );
         }
-
-        if (match[1] !== undefined) {
-            // Bold Markdown.
-            const strong = document.createElement('strong');
-            strong.textContent = match[1];
-            bubble.appendChild(strong);
-
-        } else if (match[2] !== undefined) {
-            // Markdown link.
-            bubble.appendChild(
-                createSafeLink(match[2], match[3])
-            );
-
-        } else {
-            // Plain URL.
-            let url = match[4];
-            let trailing = '';
-
-            while (/[.,!?;:]$/.test(url)) {
-                trailing = url.slice(-1) + trailing;
-                url = url.slice(0, -1);
-            }
-
-            bubble.appendChild(
-                createSafeLink(url, url)
-            );
-
-            if (trailing) {
-                bubble.appendChild(
-                    document.createTextNode(trailing)
-                );
-            }
-        }
-
-        lastIndex = pattern.lastIndex;
     }
-
-    if (lastIndex < content.length) {
-        bubble.appendChild(
-            document.createTextNode(
-                content.slice(lastIndex)
-            )
-        );
-    }
-}
-
 
     function openChat() {
         windowEl.classList.add('is-open');
@@ -157,7 +162,6 @@ function renderMessage(bubble, text) {
     launcher.addEventListener('click', openChat);
     close.addEventListener('click', closeChat);
 
-    // Display messages safely.
     function addMessage(text, sender) {
         const message = document.createElement('div');
 
@@ -175,12 +179,11 @@ function renderMessage(bubble, text) {
         message.appendChild(bubble);
         messages.appendChild(message);
 
-        messages.scrollTop = messages.scrollHeight;
+        scrollToLatest();
 
         return message;
     }
 
-    // Typing indicator.
     function showTyping() {
         const typing = document.createElement('div');
 
@@ -196,19 +199,32 @@ function renderMessage(bubble, text) {
         typing.appendChild(bubble);
         messages.appendChild(typing);
 
-        messages.scrollTop = messages.scrollHeight;
+        scrollToLatest();
 
         return typing;
     }
 
-    // Send a message to the PHP backend.
+    function setBusy(value) {
+        busy = value;
+
+        send.disabled = value;
+        newChat.disabled = value;
+
+        input.disabled = value;
+
+        if (value) {
+            send.setAttribute('aria-busy', 'true');
+        } else {
+            send.removeAttribute('aria-busy');
+        }
+    }
+
     async function sendMessage(text) {
         text = text.trim();
 
         if (!text || busy) return;
 
-        busy = true;
-        send.disabled = true;
+        setBusy(true);
 
         welcome.classList.add('is-hidden');
 
@@ -216,7 +232,7 @@ function renderMessage(bubble, text) {
 
         const typing = showTyping();
 
-        console.log('[ACT Chatbot] Sending request to chat.php');
+        console.log('[ACT Chatbot] Sending message.');
 
         try {
             const response = await fetch('chat.php', {
@@ -227,28 +243,23 @@ function renderMessage(bubble, text) {
                     'X-CSRF-Token': csrf
                 },
                 body: JSON.stringify({
+                    action: 'message',
                     message: text
                 })
             });
 
             const data = await response.json();
 
-            console.log(
-                '[ACT Chatbot] Server response:',
-                response.status,
-                data
-            );
-
             typing.remove();
 
             if (!response.ok) {
                 throw new Error(
-                    data.error || 'Request failed'
+                    data.error || `Request failed (${response.status})`
                 );
             }
 
-            if (typeof data.reply !== 'string') {
-                throw new Error('Invalid chatbot response');
+            if (typeof data.reply !== 'string' || !data.reply.trim()) {
+                throw new Error('Invalid chatbot response.');
             }
 
             addMessage(data.reply, 'bot');
@@ -256,22 +267,136 @@ function renderMessage(bubble, text) {
         } catch (error) {
             typing.remove();
 
-            console.error(
-                '[ACT Chatbot] Request failed:',
-                error
-            );
+            console.error('[ACT Chatbot] Request failed:', error);
 
             addMessage(
-                'We are experiencing a technical issue. Please try again shortly.',
+                error.message === 'Failed to fetch'
+                    ? 'We could not connect to the support service. Please check your connection and try again.'
+                    : 'We are experiencing a technical issue. Please try again shortly.',
                 'bot'
             );
 
         } finally {
-            busy = false;
-            send.disabled = false;
+            setBusy(false);
             input.focus();
+            scrollToLatest();
         }
     }
+
+    
+let previousFocus = null;
+
+function openNewChatConfirmation() {
+    if (busy) return;
+
+    if (messages.children.length === 0) {
+        startNewChat();
+        return;
+    }
+
+    previousFocus = document.activeElement;
+
+    confirmOverlay.classList.add('is-visible');
+    confirmOverlay.setAttribute('aria-hidden', 'false');
+
+    confirmCancel.focus();
+}
+
+function closeNewChatConfirmation() {
+    confirmOverlay.classList.remove('is-visible');
+    confirmOverlay.setAttribute('aria-hidden', 'true');
+
+    if (previousFocus) {
+        previousFocus.focus();
+    }
+}
+
+async function startNewChat() {
+    if (busy) return;
+
+    setBusy(true);
+    newChat.classList.add('is-loading');
+    confirmYes.disabled = true;
+
+    try {
+        const response = await fetch('chat.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf
+            },
+            body: JSON.stringify({
+                action: 'new_chat'
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error || 'Could not start a new conversation.'
+            );
+        }
+
+        messages.replaceChildren();
+
+        input.value = '';
+        input.style.height = 'auto';
+
+        welcome.classList.remove('is-hidden');
+
+        closeNewChatConfirmation();
+
+        main.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+        console.log('[ACT Chatbot] New conversation started.');
+
+    } catch (error) {
+        console.error('[ACT Chatbot] New chat failed:', error);
+
+        addMessage(
+            'We could not start a new conversation. Please try again.',
+            'bot'
+        );
+
+        closeNewChatConfirmation();
+
+    } finally {
+        newChat.classList.remove('is-loading');
+        confirmYes.disabled = false;
+
+        setBusy(false);
+        input.focus();
+    }
+}
+
+newChat.addEventListener('click', openNewChatConfirmation);
+
+confirmCancel.addEventListener('click', closeNewChatConfirmation);
+
+confirmYes.addEventListener('click', startNewChat);
+
+confirmOverlay.addEventListener('click', event => {
+    if (event.target === confirmOverlay) {
+        closeNewChatConfirmation();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (
+        event.key === 'Escape' &&
+        confirmOverlay.classList.contains('is-visible')
+    ) {
+        closeNewChatConfirmation();
+    }
+});
+
+
+    newChat.addEventListener('click', startNewChat);
 
     // Chat form submission.
     form.addEventListener('submit', event => {
@@ -279,7 +404,7 @@ function renderMessage(bubble, text) {
 
         const text = input.value.trim();
 
-        if (!text) return;
+        if (!text || busy) return;
 
         input.value = '';
         input.style.height = 'auto';
@@ -310,6 +435,6 @@ function renderMessage(bubble, text) {
         });
     });
 
-    console.log('[ACT Chatbot] Secure link rendering enabled.');
+    console.log('[ACT Chatbot] Initialised successfully.');
 
 })();

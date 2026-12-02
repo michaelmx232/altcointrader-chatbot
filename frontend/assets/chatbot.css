@@ -629,3 +629,342 @@
     font-weight: 750;
     color: #252a30;
 }
+
+
+/* =========================================
+   ADVANCED CHAT FEATURES
+   ========================================= */
+
+/* Header actions */
+#act-chatbot .act-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+/* New Chat button */
+#act-chatbot .act-new-chat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 11px;
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease,
+        opacity 180ms ease;
+}
+
+#act-chatbot .act-new-chat > span:first-child {
+    font-size: 17px;
+    line-height: 1;
+}
+
+#act-chatbot .act-new-chat:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-1px);
+}
+
+#act-chatbot .act-new-chat:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+#act-chatbot .act-new-chat:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* New Chat loading state */
+#act-chatbot .act-new-chat.is-loading {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+/* Main conversation scrolling */
+#act-chatbot .act-main {
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+/* Message layout */
+#act-chatbot .act-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Message entrance animation */
+#act-chatbot .act-message {
+    animation: act-message-enter 220ms ease both;
+}
+
+@keyframes act-message-enter {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Improved typing indicator */
+#act-chatbot .act-typing .act-bubble {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 54px;
+    min-height: 34px;
+}
+
+#act-chatbot .act-typing .act-bubble span {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+    animation: act-typing-bounce 1.1s infinite ease-in-out;
+}
+
+#act-chatbot .act-typing .act-bubble span:nth-child(2) {
+    animation-delay: 150ms;
+}
+
+#act-chatbot .act-typing .act-bubble span:nth-child(3) {
+    animation-delay: 300ms;
+}
+
+@keyframes act-typing-bounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
+}
+
+/* Send button loading state */
+#act-chatbot #act-send:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+#act-chatbot .act-new-chat:focus-visible,
+#act-chatbot .act-close:focus-visible,
+#act-chatbot #act-send:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Smaller screens */
+@media (max-width: 480px) {
+    #act-chatbot .act-header-actions {
+        gap: 6px;
+    }
+
+    #act-chatbot .act-new-chat {
+        min-height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+    #act-chatbot .act-main {
+        scroll-behavior: auto;
+    }
+
+    #act-chatbot .act-message,
+    #act-chatbot .act-typing .act-bubble span {
+        animation: none !important;
+    }
+
+    #act-chatbot .act-new-chat {
+        transition: none;
+    }
+}
+
+
+/* =========================================
+   CUSTOM NEW CHAT CONFIRMATION
+   ========================================= */
+
+#act-chatbot .act-confirm-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 220ms ease,
+        visibility 220ms ease;
+}
+
+#act-chatbot .act-confirm-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#act-chatbot .act-confirm-dialog {
+    width: 100%;
+    max-width: 340px;
+
+    padding: 27px 23px 22px;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 17px;
+
+    background: #202126;
+    color: #fff;
+
+    box-shadow: 0 20px 65px rgba(0, 0, 0, 0.4);
+
+    transform: translateY(12px) scale(0.97);
+
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#act-chatbot .act-confirm-overlay.is-visible
+.act-confirm-dialog {
+    transform: translateY(0) scale(1);
+}
+
+#act-chatbot .act-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 43px;
+    height: 43px;
+    margin-bottom: 17px;
+
+    border-radius: 12px;
+
+    background: rgba(255, 145, 50, 0.13);
+    color: #ff963d;
+
+    font-size: 22px;
+}
+
+#act-chatbot .act-confirm-dialog h2 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+#act-chatbot .act-confirm-dialog p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+#act-chatbot .act-confirm-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 23px;
+}
+
+#act-chatbot .act-confirm-actions button {
+    min-height: 40px;
+    padding: 0 12px;
+
+    border-radius: 9px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        transform 160ms ease,
+        background 160ms ease,
+        opacity 160ms ease;
+}
+
+#act-chatbot .act-confirm-cancel {
+    flex: 1;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.05);
+    color: #eee;
+}
+
+#act-chatbot .act-confirm-cancel:hover {
+    background: rgba(255, 255, 255, 0.11);
+}
+
+#act-chatbot .act-confirm-yes {
+    flex: 1.15;
+
+    border: 0;
+    background: #f28b35;
+    color: #171717;
+}
+
+#act-chatbot .act-confirm-yes:hover {
+    background: #ffa04c;
+}
+
+#act-chatbot .act-confirm-actions button:active {
+    transform: scale(0.97);
+}
+
+#act-chatbot .act-confirm-actions button:focus-visible {
+    outline: 2px solid #ff963d;
+    outline-offset: 3px;
+}
+
+#act-chatbot .act-confirm-yes:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #act-chatbot .act-confirm-overlay,
+    #act-chatbot .act-confirm-dialog {
+        transition: none;
+    }
+}
