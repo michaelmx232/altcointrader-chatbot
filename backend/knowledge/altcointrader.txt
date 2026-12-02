@@ -1,0 +1,66 @@
+
+ALTCOINTRADER PUBLIC SUPPORT KNOWLEDGE
+
+IDENTITY
+AltCoinTrader is a South African cryptocurrency trading platform.
+Official website: https://www.altcointrader.co.za/
+Official support email: support@altcointrader.co.za
+
+GENERAL SECURITY
+Never ask customers to disclose their passwords, OTPs, 2FA codes,
+private keys, seed phrases or full banking credentials.
+Customers should only access their accounts through the official
+AltCoinTrader website.
+Never claim to have accessed a customer's account.
+
+ACCOUNT REGISTRATION
+Customers must be at least 18 years old to register.
+AltCoinTrader supports personal and business accounts.
+Identity verification (FICA) is required for access to additional
+account features and higher withdrawal limits.
+
+RAND DEPOSITS
+Customers can access their Rand deposit instructions by logging
+into their account and selecting Deposit.
+The available banking and payment options are displayed on the
+deposit page.
+A unique payment reference must be used where instructed.
+Deposit processing times depend on the payment method and bank.
+
+CRYPTO DEPOSITS
+Customers must select the correct cryptocurrency and blockchain
+network before depositing.
+A cryptocurrency sent to an incorrect address or network may
+be permanently lost.
+Crypto deposits require the relevant account verification level.
+Customers can check pending deposits under their account history.
+
+RAND WITHDRAWALS
+Customers can withdraw Rand to an eligible registered bank account.
+Withdrawal instructions and confirmation requirements are
+displayed within the customer's account.
+Customers must review all withdrawal details before confirming.
+Do not promise a specific processing time for an individual
+customer's withdrawal.
+
+ACCOUNT-SPECIFIC PROBLEMS
+The chatbot cannot access account records, balances, deposits,
+withdrawals, verification documents or transaction histories.
+For account-specific assistance, customers must contact
+official AltCoinTrader support.
+
+FEES
+Trading, deposit and withdrawal fees may vary.
+Customers should consult the official fees page for current fees:
+https://www.altcointrader.co.za/trading-fees
+
+OFFICIAL SUPPORT
+Website: https://www.altcointrader.co.za/
+Help Centre: https://altcointrader.zendesk.com/hc/en-gb
+Email: support@altcointrader.co.za
+
+IMPORTANT
+Only answer questions using the information in this knowledge file.
+Do not invent fees, processing times, account policies or guarantees.
+If information is missing or uncertain, explain that the customer
+should contact official support.

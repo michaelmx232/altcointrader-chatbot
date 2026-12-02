@@ -1,0 +1,27 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Executables and compiled files
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Go build and test files
+/vendor/
+/tmp/
+*.test
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
